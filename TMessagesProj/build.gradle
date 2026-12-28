@@ -158,6 +158,8 @@ android {
         // obtain your own keys at https://core.telegram.org/api/obtaining_api_id
         def appId = '6'
         def appHash = 'eb06d4abfb49dc3eeb1aeb98ae0f581e'
+        def appIdFallback = '0'
+        def appHashFallback = ''
 
         // obtain your own key at https://developers.google.com/maps/documentation/android-sdk/get-api-key
         // Android keys are restricted by package name and signing certificate,
@@ -171,9 +173,13 @@ android {
         if (properties != null) {
             appId = properties.getProperty('TELEGRAM_APP_ID') ?: System.getenv('TELEGRAM_APP_ID') ?: appId
             appHash = properties.getProperty('TELEGRAM_APP_HASH') ?: System.getenv('TELEGRAM_APP_HASH') ?: appHash
+            appIdFallback = properties.getProperty('TELEGRAM_APP_ID_FALLBACK') ?: System.getenv('TELEGRAM_APP_ID_FALLBACK') ?: appIdFallback
+            appHashFallback = properties.getProperty('TELEGRAM_APP_HASH_FALLBACK') ?: System.getenv('TELEGRAM_APP_HASH_FALLBACK') ?: appHashFallback
             mapsKey = properties.getProperty('MAPS_API_KEY') ?: System.getenv('MAPS_API_KEY') ?: mapsKey
             glyphKey = properties.getProperty('GLYPH_API_KEY') ?: System.getenv('GLYPH_API_KEY') ?: glyphKey
         } else {
+            appIdFallback = System.getenv('TELEGRAM_APP_ID_FALLBACK') ?: appIdFallback
+            appHashFallback = System.getenv('TELEGRAM_APP_HASH_FALLBACK') ?: appHashFallback
             mapsKey = System.getenv('MAPS_API_KEY') ?: mapsKey
             glyphKey = System.getenv('GLYPH_API_KEY') ?: glyphKey
         }
@@ -186,6 +192,8 @@ android {
         buildConfigField 'int', 'OFFICIAL_VERSION_CODE', officialCode + ''
         buildConfigField 'int', 'APP_ID', appId
         buildConfigField 'String', 'APP_HASH', '"' + appHash + '"'
+        buildConfigField 'int', 'APP_ID_FALLBACK', appIdFallback
+        buildConfigField 'String', 'APP_HASH_FALLBACK', '"' + appHashFallback + '"'
         buildConfigField 'long', 'BUILD_TIMESTAMP', buildTimestamp + 'L'
         buildConfigField 'boolean', 'DEBUG_TOOLS', String.valueOf(project.findProperty('debugTools') == 'true')
         buildConfigField 'boolean', 'DEBUG_PRIVATE_VERSION', 'false'

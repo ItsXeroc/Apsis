@@ -3313,7 +3313,29 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             phoneInputData.phoneNumber = "+" + codeField.getText() + " " + phoneField.getText();
             phoneInputData.country = currentCountry;
             phoneInputData.patterns = phoneFormatMap.get(codeField.getText().toString());
+            sendAuthCodeRequest(req, params, phone, phoneInputData, false);
+        }
+
+        private void sendAuthCodeRequest(TLObject req, Bundle params, String phone, PhoneInputData phoneInputData, boolean usedFallback) {
             int reqId = ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
+                if (error != null && error.text != null && !usedFallback
+                        && req instanceof TLRPC.TL_auth_sendCode
+                        && BuildConfig.APP_ID_FALLBACK > 0
+                        && !TextUtils.isEmpty(BuildConfig.APP_HASH_FALLBACK)
+                        && BuildConfig.APP_ID_FALLBACK != ((TLRPC.TL_auth_sendCode) req).api_id
+                        && (error.text.contains("API_ID_PUBLISHED_FLOOD")
+                                || error.text.contains("API_ID_INVALID")
+                                || error.text.contains("SEND_CODE_UNAVAILABLE")
+                                || error.text.contains("PHONE_NUMBER_FLOOD")
+                                || error.text.startsWith("FLOOD_WAIT"))) {
+                    TLRPC.TL_auth_sendCode fallback = new TLRPC.TL_auth_sendCode();
+                    fallback.api_id = BuildConfig.APP_ID_FALLBACK;
+                    fallback.api_hash = BuildConfig.APP_HASH_FALLBACK;
+                    fallback.phone_number = ((TLRPC.TL_auth_sendCode) req).phone_number;
+                    fallback.settings = ((TLRPC.TL_auth_sendCode) req).settings;
+                    sendAuthCodeRequest(fallback, params, phone, phoneInputData, true);
+                    return;
+                }
                 nextPressed = false;
                 if (error == null) {
                     if (response instanceof TLRPC.TL_auth_sentCodeSuccess) {
