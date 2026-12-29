@@ -830,6 +830,29 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         return AppearanceConfig.hideActionBarStatus() ? null : drawable;
     }
 
+    public Drawable getTitleRightDrawable() {
+        return lastRightDrawable;
+    }
+
+    public void setTitleRightDrawable(Drawable rightDrawable) {
+        if (attached && lastRightDrawable instanceof AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable && lastRightDrawable != rightDrawable) {
+            ((AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable) lastRightDrawable).setParentView(null);
+        }
+        lastRightDrawable = rightDrawable;
+        final Drawable visibleRightDrawable = titleOverlayShown ? null : getVisibleTitleRightDrawable(rightDrawable);
+        if (titleTextView[0] != null) {
+            boolean changed = titleTextView[0].setRightDrawable(visibleRightDrawable);
+            if (attached && visibleRightDrawable instanceof AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable) {
+                ((AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable) visibleRightDrawable).setParentView(titleTextView[0]);
+            }
+            titleTextView[0].setRightDrawableOnClick(visibleRightDrawable != null ? rightDrawableOnClickListener : null);
+            if (changed) {
+                titleTextView[0].requestLayout();
+                requestLayout();
+            }
+        }
+    }
+
     public void setRightDrawableOnClick(OnClickListener onClickListener) {
         rightDrawableOnClickListener = onClickListener;
         if (titleTextView[0] != null) {

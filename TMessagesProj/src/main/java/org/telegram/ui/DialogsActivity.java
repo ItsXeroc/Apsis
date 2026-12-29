@@ -817,6 +817,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private Long statusDrawableGiftId;
     private Drawable logoDrawable;
     private AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable statusDrawable;
+    private boolean hasTitleStatus;
     private AnimatedStatusView animatedStatusView;
     public RightSlidingDialogContainer rightSlidingDialogContainer;
 
@@ -3025,7 +3026,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         if (AppearanceConfig.folderNameAsTitle() && filterTabsView != null && filterTabsView.getCurrentTabId() != filterTabsView.getDefaultTabId()) {
             return;
         }
-        actionBar.setTitle(actionBarTitleNax, statusDrawable);
+        actionBar.setTitle(actionBarTitleNax, hasTitleStatus ? statusDrawable : null);
         if (dialogStoriesCell != null) {
             dialogStoriesCell.setLogoTitle(actionBarTitleNax, true, false, false);
         }
@@ -3057,13 +3058,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             statusDrawable.setParticles(false, animated);
             statusDrawableGiftId = null;
             actionBar.setRightDrawableOnClick(null);
+            hasTitleStatus = true;
             boolean isOnDefaultTab = filterTabsView == null || filterTabsView.getCurrentTabId() == filterTabsView.getDefaultTabId();
             if (!AppearanceConfig.folderNameAsTitle() || isOnDefaultTab) {
-                SimpleTextView titleTextView = actionBar.getTitleTextView();
-                if (titleTextView != null && titleTextView.getRightDrawable() != statusDrawable) {
-                    titleTextView.setRightDrawable(statusDrawable);
-                    statusDrawable.setParentView(titleTextView);
+                if (actionBar.getTitleRightDrawable() != statusDrawable) {
+                    actionBar.setTitleRightDrawable(statusDrawable);
                 }
+            } else if (actionBar.getTitleRightDrawable() == statusDrawable) {
+                actionBar.setTitleRightDrawable(null);
+                statusDrawable.setParentView(null);
             }
             statusDrawable.setColor(Theme.getColor(Theme.key_profile_verifiedBackground));
             if (animatedStatusView != null) {
@@ -3073,6 +3076,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
         Long emojiStatusId = UserObject.getEmojiStatusDocumentId(user);
         statusDrawableGiftId = null;
+        boolean hasStatus = false;
         if (emojiStatusId != null) {
             final boolean isCollectible = user.emoji_status instanceof TLRPC.TL_emojiStatusCollectible;
             statusDrawable.set(emojiStatusId, animated);
@@ -3088,6 +3092,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 showSelectStatusDialog();
             });
             SelectAnimatedEmojiDialog.preload(currentAccount);
+            hasStatus = !AppearanceConfig.hideActionBarStatus();
         } else if (user != null && MessagesController.getInstance(currentAccount).isPremiumUser(user)) {
             if (premiumStar == null) {
                 premiumStar = getContext().getResources().getDrawable(R.drawable.msg_premium_liststar).mutate();
@@ -3113,10 +3118,22 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 showSelectStatusDialog();
             });
             SelectAnimatedEmojiDialog.preload(currentAccount);
+            hasStatus = !AppearanceConfig.hideActionBarStatus();
         } else {
             statusDrawable.set((Drawable) null, animated);
             statusDrawable.setParticles(false, animated);
             actionBar.setRightDrawableOnClick(null);
+        }
+        hasTitleStatus = hasStatus;
+        boolean isOnDefaultTab = filterTabsView == null || filterTabsView.getCurrentTabId() == filterTabsView.getDefaultTabId();
+        boolean shouldShowStatus = hasStatus && (!AppearanceConfig.folderNameAsTitle() || isOnDefaultTab);
+        if (shouldShowStatus) {
+            if (actionBar.getTitleRightDrawable() != statusDrawable) {
+                actionBar.setTitleRightDrawable(statusDrawable);
+            }
+        } else if (actionBar.getTitleRightDrawable() == statusDrawable) {
+            actionBar.setTitleRightDrawable(null);
+            statusDrawable.setParentView(null);
         }
         statusDrawable.setColor(getThemedColor(Theme.key_profile_verifiedBackground));
         if (animatedStatusView != null) {
@@ -3645,7 +3662,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 }
                 statusDrawable = new AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable(null, dp(26));
                 statusDrawable.center = true;
-                actionBar.setTitle(actionBarTitleNax = TypefaceHelper.getTitleText(currentAccount), statusDrawable);
+                actionBar.setTitle(actionBarTitleNax = TypefaceHelper.getTitleText(currentAccount), null);
                 actionBar.setOnLongClickListener(v -> {
                     if (NekoConfig.hideAllTab.Bool() && filterTabsView != null && filterTabsView.getCurrentTabId() != Integer.MAX_VALUE) {
                         filterTabsView.toggleAllTabs(true);
@@ -4017,12 +4034,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     }
                     if (AppearanceConfig.folderNameAsTitle()) {
                         CharSequence title = tab.isDefault ? actionBarTitleNax : EmojiHelper.removeEmojiSpans(tab.realTitle);
-                        actionBar.setTitleAnimatedX(title, tab.isDefault ? statusDrawable : null, forward, 250);
+                        actionBar.setTitleAnimatedX(title, tab.isDefault && hasTitleStatus ? statusDrawable : null, forward, 250);
                         if (dialogStoriesCell != null) {
                             dialogStoriesCell.setLogoTitle(title, tab.isDefault, animated, forward);
                         }
                     } else {
-                        actionBar.setTitle(actionBarTitleNax, statusDrawable);
+                        actionBar.setTitle(actionBarTitleNax, hasTitleStatus ? statusDrawable : null);
                         if (dialogStoriesCell != null) {
                             dialogStoriesCell.setLogoTitle(actionBarTitleNax, true, animated, forward);
                         }
@@ -7252,9 +7269,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 }
                 if (actionBar != null && !actionBarTitleNax.equals(actionBar.getTitle())) {
                     if (AppearanceConfig.folderNameAsTitle()) {
-                        actionBar.setTitleAnimatedX(actionBarTitleNax, statusDrawable, false, 250);
+                        actionBar.setTitleAnimatedX(actionBarTitleNax, hasTitleStatus ? statusDrawable : null, false, 250);
                     } else {
-                        actionBar.setTitle(actionBarTitleNax, statusDrawable);
+                        actionBar.setTitle(actionBarTitleNax, hasTitleStatus ? statusDrawable : null);
                     }
                 }
             }

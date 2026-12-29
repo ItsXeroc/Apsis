@@ -1292,21 +1292,21 @@ public class Theme {
         }
 
         public int getPreviewInColor() {
-            if (firstAccentIsDefault && currentAccentId == DEFALT_THEME_ACCENT_ID) {
+            if (!isDark() && firstAccentIsDefault && currentAccentId == DEFALT_THEME_ACCENT_ID) {
                 return 0xffffffff;
             }
             return previewInColor;
         }
 
         public int getPreviewOutColor() {
-            if (firstAccentIsDefault && currentAccentId == DEFALT_THEME_ACCENT_ID) {
+            if (!isDark() && firstAccentIsDefault && currentAccentId == DEFALT_THEME_ACCENT_ID) {
                 return 0xfff0fee0;
             }
             return previewOutColor;
         }
 
         public int getPreviewBackgroundColor() {
-            if (firstAccentIsDefault && currentAccentId == DEFALT_THEME_ACCENT_ID) {
+            if (!isDark() && firstAccentIsDefault && currentAccentId == DEFALT_THEME_ACCENT_ID) {
                 return 0xffcfd9e3;
             }
             return previewBackgroundColor;
@@ -1523,18 +1523,29 @@ public class Theme {
                 }
 
                 //override default themes
-                if (isHome(themeAccent) && name.equals("Dark Blue") || name.equals("Night") || name.equals("AMOLED")) {
+                if (isHome(themeAccent) && name.equals("Dark Blue") || name.equals("AMOLED")) {
                     themeAccent.myMessagesAccentColor = 0xff258DE5;
                     themeAccent.myMessagesGradientAccentColor1 = 0xff4272DF;
                     themeAccent.myMessagesGradientAccentColor2 = 0xff8146D7;
                     themeAccent.myMessagesGradientAccentColor3 = 0xff9F3EAA;
-                    if (name.equals("Night") || name.equals("AMOLED")) {
+                    if (name.equals("AMOLED")) {
                         themeAccent.patternIntensity = -0.57f;
                         themeAccent.backgroundOverrideColor = 0xff6c7fa6;
                         themeAccent.backgroundGradientOverrideColor1 = 0xff2e344b;
                         themeAccent.backgroundGradientOverrideColor2 = 0xff7874a7;
                         themeAccent.backgroundGradientOverrideColor3 = 0xff333258;
                     }
+                } else if (name.equals("Night") && themeAccent.id == 0) {
+                    themeAccent.accentColor = 0xfff5b82e;
+                    themeAccent.myMessagesAccentColor = 0xff2b2311;
+                    themeAccent.myMessagesGradientAccentColor1 = 0xff3d3014;
+                    themeAccent.myMessagesGradientAccentColor2 = 0xff4f3d17;
+                    themeAccent.myMessagesGradientAccentColor3 = 0xff2b2311;
+                    themeAccent.patternIntensity = -0.35f;
+                    themeAccent.backgroundOverrideColor = 0xff0a0a0d;
+                    themeAccent.backgroundGradientOverrideColor1 = 0xff16130b;
+                    themeAccent.backgroundGradientOverrideColor2 = 0xff0f0e0c;
+                    themeAccent.backgroundGradientOverrideColor3 = 0xff0a0a0d;
                 }
                 themeAccentsMap.put(themeAccent.id, themeAccent);
                 themeAccents.add(themeAccent);
@@ -3838,9 +3849,11 @@ public class Theme {
         themeInfo = new ThemeInfo();
         themeInfo.name = "Night";
         themeInfo.assetName = "night.attheme";
-        themeInfo.previewBackgroundColor = 0xff535659;
-        themeInfo.previewInColor = 0xff747A84;
-        themeInfo.previewOutColor = 0xff75A2E6;
+        themeInfo.previewBackgroundColor = 0xff0a0a0d;
+        themeInfo.previewInColor = 0xff1a1a20;
+        themeInfo.previewOutColor = 0xfff5b82e;
+        themeInfo.firstAccentIsDefault = true;
+        themeInfo.currentAccentId = DEFALT_THEME_ACCENT_ID;
         themeInfo.sortIndex = 4;
         themeInfo.setAccentColorOptions(
                 new int[]    {                    0xFF6ABE3F,                    0xFF8D78E3,                    0xFFDE5E7E,                    0xFF5977E8,                    0xFFDBC11A,                    0xff3e88f7,                    0xff4ab5d3,                    0xff4ab841,                    0xffd95576,                    0xffe27d2b,                    0xff936cda,                    0xffd04336,                    0xffe8ae1c,                    0xff7988a3 },
@@ -3858,6 +3871,7 @@ public class Theme {
         sortAccents(themeInfo);
         themes.add(themeInfo);
         themesDict.put("Night", themeInfo);
+        defaultTheme = currentDayTheme = currentNightTheme = themeInfo;
 
         themeInfo = new ThemeInfo();
         themeInfo.name = "AMOLED";
@@ -3974,7 +3988,7 @@ public class Theme {
                 applyingTheme.currentAccentId = DEFALT_THEME_ACCENT_ID;
             } else if ("Dark".equals(theme)) {
                 applyingTheme = themeDarkBlue;
-                applyingTheme.currentAccentId = 9;
+                applyingTheme.currentAccentId = DEFALT_THEME_ACCENT_ID;
             } else if (theme != null) {
                 applyingTheme = themesDict.get(theme);
                 if (applyingTheme != null && !themeConfig.contains("lastDayTheme")) {
@@ -3990,7 +4004,7 @@ public class Theme {
                 applyingTheme.currentAccentId = DEFALT_THEME_ACCENT_ID;
             } else if ("Dark".equals(theme)) {
                 currentNightTheme = themeDarkBlue;
-                themeDarkBlue.currentAccentId = 9;
+                themeDarkBlue.currentAccentId = DEFALT_THEME_ACCENT_ID;
             } else if (theme != null) {
                 ThemeInfo t = themesDict.get(theme);
                 if (t != null) {
@@ -4165,7 +4179,7 @@ public class Theme {
                 oldEditorNew.commit();
             }
 
-            selectedAutoNightType = preferences.getInt("selectedAutoNightType", Build.VERSION.SDK_INT >= 29 ? AUTO_NIGHT_TYPE_SYSTEM : AUTO_NIGHT_TYPE_NONE);
+            selectedAutoNightType = preferences.getInt("selectedAutoNightType", AUTO_NIGHT_TYPE_NONE);
             autoNightScheduleByLocation = preferences.getBoolean("autoNightScheduleByLocation", false);
             autoNightBrighnessThreshold = preferences.getFloat("autoNightBrighnessThreshold", 0.25f);
             autoNightDayStartTime = preferences.getInt("autoNightDayStartTime", 22 * 60);

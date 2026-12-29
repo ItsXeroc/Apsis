@@ -187,7 +187,7 @@ object NaConfig {
         addConfig(
             "CustomTitle",
             ConfigItem.configTypeString,
-            "exteraless"
+            "Apsis"
         )
     val dateOfForwardedMsg =
         addConfig(
@@ -365,7 +365,7 @@ object NaConfig {
         addConfig(
             "CenterActionBarTitle",
             ConfigItem.configTypeBool,
-            false
+            true
         )
     val showQuickReplyInBotCommands =
         addConfig(
@@ -1261,7 +1261,7 @@ object NaConfig {
         addConfig(
             "AutoUpdateChannel",
             ConfigItem.configTypeInt,
-            1 // 0: off; 1: release; 2: beta
+            0 // 0: off; 1: release; 2: beta
         )
     val sendLockedCustomEmojiAsSticker =
         addConfig(

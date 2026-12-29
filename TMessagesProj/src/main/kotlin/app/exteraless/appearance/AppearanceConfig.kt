@@ -832,9 +832,11 @@ object AppearanceConfig {
     }
 
     private const val LEGACY_DEFAULT_TITLE = "Nagram X"
+    private const val LEGACY_EXTERALESS_TITLE = "exteraless"
 
     private fun migrateLegacyTitleName() {
-        if (NaConfig.customTitle.String() != LEGACY_DEFAULT_TITLE) return
+        val current = NaConfig.customTitle.String()
+        if (current != LEGACY_DEFAULT_TITLE && current != LEGACY_EXTERALESS_TITLE) return
         NaConfig.customTitle.setConfigString(NaConfig.customTitle.defaultValue as String)
         if (titleText.Int() == TITLE_TEXT_CUSTOM) {
             titleText.setConfigInt(0)

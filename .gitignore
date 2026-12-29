@@ -28,3 +28,7 @@ TMessagesProj/release.keystore
 TMessagesProj/release/
 tests/local/
 
+secrets/
+*.keystore
+*.jks
+google-services.json

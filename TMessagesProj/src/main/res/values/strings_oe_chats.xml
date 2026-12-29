@@ -54,6 +54,8 @@
     <string name="OEChatsTapToSwitchRecord">Tap to Switch Voice and Video</string>
     <string name="OEChatsKeepAttachButton">Keep the Attach Button While Typing</string>
     <string name="OEChatsRemoveMessageTail">Remove Message Tail</string>
+    <string name="OEChatsIosMessageTails">iOS Bubble Tails</string>
+    <string name="OEChatsBubbleStroke">Bubble Stroke</string>
     <string name="OEChatsUnreadCapsule">Compact Unread Messages Label</string>
     <string name="OEChatsReplaceEditedWithIcon">Replace \"%1$s\" with an Icon</string>
     <string name="OEChatsShowOnlineStatus">Show Online Indicator</string>
@@ -167,8 +169,8 @@
     <string name="OEInlineDocPercent">Percentages and Shorthands</string>
     <string name="OEInlineTapToCopy">Tap an example to copy it.</string>
     <string name="OEChatsInlineMathAnnouncement">Result: %1$s</string>
-    <string name="OELocalPremiumInfo">Local only; premium emoji render in exteraless and compatible clients.</string>
-    <string name="OELocalPremiumEmojiHint">You don\'t have **Telegram Premium**, so this emoji is sent as a link: only users of **exteraless** and clients that support this will see it.</string>
+    <string name="OELocalPremiumInfo">Local only; premium emoji render in Apsis and compatible clients.</string>
+    <string name="OELocalPremiumEmojiHint">You don\'t have **Telegram Premium**, so this emoji is sent as a link: only users of **Apsis** and clients that support this will see it.</string>
     <string name="OEChatsSections">Sections</string>
     <string name="OEChatsMenus">Menus and Buttons</string>
     <string name="OEChatsMedia">Media and Camera</string>

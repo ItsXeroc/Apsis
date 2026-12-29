@@ -223,6 +223,12 @@ object ChatsConfig {
     val removeMessageTail = addConfig("OEChatsRemoveMessageTail", ConfigItem.configTypeBool, true)
 
     @JvmField
+    val iosMessageTails = addConfig("OEChatsIosMessageTails", ConfigItem.configTypeBool, true)
+
+    @JvmField
+    val bubbleStroke = addConfig("OEChatsBubbleStroke", ConfigItem.configTypeBool, true)
+
+    @JvmField
     val unreadCapsule = addConfig("OEChatsUnreadCapsule", ConfigItem.configTypeBool, false)
 
     /** Показывать результаты опроса до голосования (только UI). */

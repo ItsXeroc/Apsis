@@ -4,15 +4,23 @@ import static org.telegram.messenger.AndroidUtilities.dp;
 
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
+import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.fonts.Font;
 import android.graphics.fonts.SystemFonts;
 import android.os.Build;
 import android.text.SpannableStringBuilder;
+import android.text.TextPaint;
 import android.text.TextUtils;
 import android.text.Spanned;
+import android.text.style.CharacterStyle;
 import android.text.style.LeadingMarginSpan;
+import android.text.style.UpdateAppearance;
+
+import androidx.core.graphics.ColorUtils;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
@@ -355,7 +363,52 @@ public class TypefaceHelper {
         builder.setSpan(new LeadingMarginSpan.Standard(dp(2), 0), 0, builder.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         Typeface titleTypeface = NekoConfig.typeface.Bool() && NekoConfig.forceFontWeightFallback.Bool() ? createTypeface(700, false) : createTypeface(600, false);
         builder.setSpan(new TypefaceSpan(titleTypeface, 0, Theme.key_telegram_color_dialogsLogo, null), 0, builder.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        if (!TextUtils.isEmpty(title)) {
+            builder.setSpan(new GradientTitleSpan(title), 0, builder.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
         return builder;
+    }
+
+    private static final class GradientTitleSpan extends CharacterStyle implements UpdateAppearance {
+        private static final int SOLAR_ACCENT = 0xFFF5B82E;
+        private static final int[] SOLAR_COLORS = new int[]{0xFFFFE07D, 0xFFF5B82E, 0xFFD98A14};
+
+        private final String title;
+        private int lastAccent;
+        private float lastWidth;
+        private Shader lastShader;
+
+        GradientTitleSpan(String title) {
+            this.title = title;
+        }
+
+        @Override
+        public void updateDrawState(TextPaint tp) {
+            if (TextUtils.isEmpty(title)) {
+                return;
+            }
+            float width = tp.measureText(title, 0, title.length());
+            if (width <= 0f) {
+                return;
+            }
+            int accent = Theme.getColor(Theme.key_chats_actionBackground);
+            if (accent == 0) {
+                accent = Theme.getColor(Theme.key_windowBackgroundWhiteBlueText);
+            }
+            if (lastShader == null || lastAccent != accent || Math.abs(lastWidth - width) > 0.5f) {
+                int[] colors = accent == SOLAR_ACCENT
+                        ? SOLAR_COLORS
+                        : new int[]{
+                                ColorUtils.blendARGB(accent, Color.WHITE, 0.42f),
+                                accent,
+                                ColorUtils.blendARGB(accent, Color.BLACK, 0.20f)
+                        };
+                lastAccent = accent;
+                lastWidth = width;
+                lastShader = new LinearGradient(0f, 0f, width, 0f, colors, null, Shader.TileMode.CLAMP);
+            }
+            tp.setShader(lastShader);
+        }
     }
 
 

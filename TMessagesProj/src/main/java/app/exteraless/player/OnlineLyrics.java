@@ -1082,7 +1082,7 @@ public final class OnlineLyrics {
     }
 
     private static String userAgent() {
-        return "exteraless/" + BuildVars.BUILD_VERSION_STRING + " (https://github.com/exteraless/exteraless)";
+        return "Apsis/" + BuildVars.BUILD_VERSION_STRING + " (https://github.com/ItsXeroc/Apsis)";
     }
 
     private static boolean isTransient(int code) {

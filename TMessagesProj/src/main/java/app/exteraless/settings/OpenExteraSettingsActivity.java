@@ -42,7 +42,6 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
     private int categoriesDividerRow;
 
     private int linksHeaderRow;
-    private int channelRow;
     private int sourceRow;
     private int linksDividerRow;
 
@@ -63,7 +62,6 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
         categoriesDividerRow = addRow();
 
         linksHeaderRow = addRow("linksHeader");
-        channelRow = addRow("channel");
         sourceRow = addRow("source");
         linksDividerRow = addRow();
     }
@@ -163,7 +161,7 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
 
     @Override
     protected String getKey() {
-        return "exteraless";
+        return "apsis";
     }
 
     @Override
@@ -187,11 +185,9 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
             presentFragment(new app.exteraless.plugins.ui.PluginsActivity());
         } else if (position == otherRow) {
             presentFragment(new OpenExteraOtherActivity());
-        } else if (position == channelRow) {
-            getMessagesController().openByUserName("exteraless", this, 1);
         } else if (position == sourceRow) {
             org.telegram.messenger.browser.Browser.openUrl(getParentActivity(),
-                    "https://github.com/exteraless/exteraless");
+                    "https://github.com/ItsXeroc/Apsis");
         }
     }
 
@@ -243,9 +239,6 @@ public class OpenExteraSettingsActivity extends BaseNekoSettingsActivity {
                         cell.setTextAndIcon(getString(R.string.OpenExteraPlugins), R.drawable.msg_plugins, true);
                     } else if (position == otherRow) {
                         cell.setTextAndIcon(getString(R.string.OpenExteraOther), R.drawable.msg_fave, false);
-                    } else if (position == channelRow) {
-                        cell.setTextAndValueAndIcon(getString(R.string.ProfileChannel),
-                                "@exteraless", R.drawable.msg_channel, true);
                     } else if (position == sourceRow) {
                         cell.setTextAndValueAndIcon(getString(R.string.OpenExteraSource),
                                 "GitHub", R.drawable.msg_language, false);

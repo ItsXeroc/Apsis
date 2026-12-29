@@ -1437,7 +1437,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
      */
     static boolean oeRemoveMessageTail() {
         app.exteraless.chats.ChatsConfig.ensureLoaded();
-        return app.exteraless.chats.ChatsConfig.removeMessageTail.Bool();
+        return !app.exteraless.chats.ChatsConfig.iosMessageTails.Bool()
+                && app.exteraless.chats.ChatsConfig.removeMessageTail.Bool();
     }
 
     /**

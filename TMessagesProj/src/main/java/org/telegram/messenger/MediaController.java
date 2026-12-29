@@ -1097,9 +1097,12 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         }
     }
 
+    private final Object recordAudioFocusLock = new Object();
     AudioManager.OnAudioFocusChangeListener audioRecordFocusChangedListener = focusChange -> {
         if (focusChange != AudioManager.AUDIOFOCUS_GAIN) {
-            hasRecordAudioFocus = false;
+            synchronized (recordAudioFocusLock) {
+                hasRecordAudioFocus = false;
+            }
         }
     };
 
@@ -1147,6 +1150,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
 
     private int hasAudioFocus;
     private boolean hasRecordAudioFocus;
+    private boolean mutedMusicForRecord;
     private boolean callInProgress;
     private int audioFocus = AUDIO_NO_FOCUS_NO_DUCK;
     private boolean resumeAudioOnFocusGain;
@@ -4673,17 +4677,42 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
     }
 
     public void requestRecordAudioFocus(boolean request) {
-        if (request) {
-            if (!hasRecordAudioFocus && SharedConfig.pauseMusicOnRecord) {
-                int result = NotificationsController.audioManager.requestAudioFocus(audioRecordFocusChangedListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT);
-                if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
-                    hasRecordAudioFocus = true;
+        requestRecordAudioFocus(request, true);
+    }
+
+    private void requestRecordAudioFocus(boolean request, boolean muteMusic) {
+        synchronized (recordAudioFocusLock) {
+            if (request) {
+                if (!hasRecordAudioFocus && SharedConfig.pauseMusicOnRecord) {
+                    int result = NotificationsController.audioManager.requestAudioFocus(audioRecordFocusChangedListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT);
+                    if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
+                        hasRecordAudioFocus = true;
+                    }
                 }
-            }
-        } else {
-            if (hasRecordAudioFocus) {
-                NotificationsController.audioManager.abandonAudioFocus(audioRecordFocusChangedListener);
-                hasRecordAudioFocus = false;
+                if (muteMusic && !mutedMusicForRecord && SharedConfig.pauseMusicOnRecord && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    try {
+                        if (!NotificationsController.audioManager.isStreamMute(AudioManager.STREAM_MUSIC)) {
+                            NotificationsController.audioManager.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);
+                            mutedMusicForRecord = true;
+                        }
+                    } catch (Throwable e) {
+                        FileLog.e(e);
+                    }
+                }
+            } else {
+                if (hasRecordAudioFocus) {
+                    NotificationsController.audioManager.abandonAudioFocus(audioRecordFocusChangedListener);
+                    hasRecordAudioFocus = false;
+                }
+                if (mutedMusicForRecord && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    try {
+                        NotificationsController.audioManager.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0);
+                    } catch (Throwable e) {
+                        FileLog.e(e);
+                    } finally {
+                        mutedMusicForRecord = false;
+                    }
+                }
             }
         }
     }
@@ -5128,7 +5157,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             }
         }
         manualRecording = false;
-        requestRecordAudioFocus(true);
+        requestRecordAudioFocus(true, false);
         recordQueue.cancelRunnable(recordStartRunnable);
         recordQueue.postRunnable(() -> {
             setBluetoothScoOn(true);
@@ -5181,6 +5210,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                     FileLog.e(e2);
                 }
                 setBluetoothScoOn(false);
+                requestRecordAudioFocus(false);
 
                 AndroidUtilities.runOnUIThread(() -> {
                     MediaDataController.getInstance(currentAccount).pushDraftVoiceMessage(dialogId, recordTopicId, null);
@@ -5413,6 +5443,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         } catch (Exception ignore) {}
 
         if (audioRecorderV2Active && !releaseAudioRecorderV2ForNewRecording()) {
+            requestRecordAudioFocus(false);
             // Posted later, like legacy, so the caller has entered its recording state first.
             AndroidUtilities.runOnUIThread(() -> NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.recordStartError, guid));
             return;
@@ -5477,6 +5508,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             AutoDeleteMediaTask.lockFile(recordingAudioFile);
             try {
                 if (startRecord(recordingAudioFile.getPath(), sampleRate) == 0) {
+                    requestRecordAudioFocus(false);
                     AndroidUtilities.runOnUIThread(() -> {
                         recordStartRunnable = null;
                         NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.recordStartError, guid);
@@ -5525,6 +5557,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                     FileLog.e(e2);
                 }
                 setBluetoothScoOn(false);
+                requestRecordAudioFocus(false);
 
                 AndroidUtilities.runOnUIThread(() -> {
                     recordStartRunnable = null;
@@ -5615,6 +5648,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             recordingPrevAudioFile.delete();
         }
         recordingPrevAudioFile = null;
+        requestRecordAudioFocus(false);
         manualRecording = false;
         raiseToEarRecord = false;
         ignoreOnPause = false;
@@ -5632,6 +5666,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                 stopRecord();
                 final File recordingAudioFileToSend = joinRecord(recordingPrevAudioFileToSend_, recordingAudioFileToSend_, audioToSend);
                 if (recordingAudioFileToSend == null) {
+                    requestRecordAudioFocus(false);
                     if (BuildVars.LOGS_ENABLED) {
                         FileLog.d("stop recording recordingAudioFileToSend == null in queue");
                     }
@@ -5724,6 +5759,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                 return;
             }
             if (audioRecorder == null) {
+                requestRecordAudioFocus(false);
                 recordingAudio = null;
                 manualRecording = false;
                 raiseToEarRecord = false;

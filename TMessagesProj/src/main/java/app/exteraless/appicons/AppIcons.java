@@ -42,13 +42,10 @@ public final class AppIcons {
     }
 
     public static ArrayList<LauncherIcon> available(int account) {
-        boolean blocked = MessagesController.getInstance(account).premiumFeaturesBlocked();
         ArrayList<LauncherIcon> icons = new ArrayList<>();
-        for (LauncherIcon icon : LauncherIcon.values()) {
-            if (!icon.premium || !blocked || LauncherIconController.isEnabled(icon)) {
-                icons.add(icon);
-            }
-        }
+        icons.add(LauncherIcon.EXTERALESS);
+        icons.add(LauncherIcon.NYA);
+        icons.add(LauncherIcon.GO);
         return icons;
     }
 

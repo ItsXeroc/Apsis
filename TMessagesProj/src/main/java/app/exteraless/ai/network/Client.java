@@ -393,8 +393,8 @@ public class Client {
                 .url(url)
                 .addHeader("Content-Type", "application/json")
                 .addHeader("Authorization", "Bearer " + service.getKey())
-                .addHeader("HTTP-Referer", "https://github.com/exteraless/exteraless")
-                .addHeader("X-Title", "exteraless")
+                .addHeader("HTTP-Referer", "https://github.com/ItsXeroc/Apsis")
+                .addHeader("X-Title", "Apsis")
                 .post(RequestBody.create(body.toString(), JSON))
                 .build();
     }

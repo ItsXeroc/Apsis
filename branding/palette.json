@@ -1,0 +1,24 @@
+{
+  "name": "Apsis",
+  "packageAndroid": "com.apsis.app",
+  "githubRepo": "ItsXeroc/Apsis",
+  "theme": "Solar Yellow Eclipse",
+  "colors": {
+    "bgVoid": "#0A0A0D",
+    "bgSurface": "#121216",
+    "bgElevated": "#1A1A20",
+    "bgHover": "#23232B",
+    "borderSubtle": "#2E2E38",
+    "textPrimary": "#F4F3EE",
+    "textSecondary": "#A8A69E",
+    "textMuted": "#717069",
+    "accent": "#F5B82E",
+    "accentHover": "#FFCA4B",
+    "accentSoft": "#2B2311",
+    "accentBorder": "#5C4716",
+    "onAccent": "#0A0A0D",
+    "danger": "#E06C75",
+    "success": "#63C795",
+    "warning": "#F5B82E"
+  }
+}

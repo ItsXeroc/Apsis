@@ -16,7 +16,7 @@ import java.util.List;
 
 public class InternalPathGuardTest {
 
-    private static final String PKG = "com.exteraless.app";
+    private static final String PKG = "com.apsis.app";
 
     @Rule
     public TemporaryFolder temp = new TemporaryFolder();

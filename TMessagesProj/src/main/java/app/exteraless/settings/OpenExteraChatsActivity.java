@@ -200,6 +200,8 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
     // Messages
     private int messagesHeaderRow = -1;
     private int removeMessageTailRow = -1;
+    private int iosMessageTailsRow = -1;
+    private int bubbleStrokeRow = -1;
     private int unreadCapsuleRow = -1;
     private int replaceEditedRow = -1;
     private int showOnlineStatusRow = -1;
@@ -537,6 +539,8 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
 
         messagesHeaderRow = addRow("messagesHeader");
         removeMessageTailRow = addRow("removeMessageTail");
+        iosMessageTailsRow = addRow("iosMessageTails");
+        bubbleStrokeRow = addRow("bubbleStroke");
         unreadCapsuleRow = addRow("unreadCapsule");
         replaceEditedRow = addRow("replaceEdited");
         showOnlineStatusRow = addRow("showOnlineStatus");
@@ -1968,7 +1972,7 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
         if (view instanceof TextCheckCell) {
             ((TextCheckCell) view).setChecked(value);
         }
-        if (position == removeMessageTailRow) {
+        if (position == removeMessageTailRow || position == iosMessageTailsRow || position == bubbleStrokeRow) {
             // Пузырь рисуется закешированным drawable — без сброса эффекта не видно.
             // Обнуление и пересоздание — строго вместе: Theme.createChatResources
             // восстанавливает весь блок именно по условию chat_msgInDrawable == null.
@@ -2158,6 +2162,8 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
         if (position == hideSendAsPeerRow) return NekoConfig.hideSendAsChannel;
         if (position == keepAttachButtonRow) return ChatsConfig.keepAttachButton;
         if (position == removeMessageTailRow) return ChatsConfig.removeMessageTail;
+        if (position == iosMessageTailsRow) return ChatsConfig.iosMessageTails;
+        if (position == bubbleStrokeRow) return ChatsConfig.bubbleStroke;
         if (position == unreadCapsuleRow) return ChatsConfig.unreadCapsule;
         if (position == replaceEditedRow) return NaConfig.INSTANCE.getUseEditedIcon();
         if (position == showOnlineStatusRow) return NaConfig.INSTANCE.getShowOnlineStatus();
@@ -2876,6 +2882,10 @@ public class OpenExteraChatsActivity extends BaseNekoSettingsActivity {
                 cell.setTextAndCheck(getString(R.string.OEChatsKeepAttachButton), ChatsConfig.keepAttachButton.Bool(), false);
             } else if (position == removeMessageTailRow) {
                 cell.setTextAndCheck(getString(R.string.OEChatsRemoveMessageTail), ChatsConfig.removeMessageTail.Bool(), true);
+            } else if (position == iosMessageTailsRow) {
+                cell.setTextAndCheck(getString(R.string.OEChatsIosMessageTails), ChatsConfig.iosMessageTails.Bool(), true);
+            } else if (position == bubbleStrokeRow) {
+                cell.setTextAndCheck(getString(R.string.OEChatsBubbleStroke), ChatsConfig.bubbleStroke.Bool(), true);
             } else if (position == unreadCapsuleRow) {
                 cell.setTextAndCheck(getString(R.string.OEChatsUnreadCapsule), ChatsConfig.unreadCapsule.Bool(), true);
             } else if (position == replaceEditedRow) {
