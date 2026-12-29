@@ -565,6 +565,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private boolean storyHintShown;
     private FragmentFloatingButton floatingButton3;
     private FragmentFloatingButton floatingButtonStories;
+    private app.apsis.glass.GlassFabMenu glassFabMenu;
     private ButtonWithCounterView addChatsToCommunityButton;
     private ChatActivityFadeView communityBottomFadeView;
     private ChatAvatarContainer avatarContainer;
@@ -4999,6 +5000,19 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 openWriteContacts();
             }
         });
+        floatingButton3.setOnLongClickListener(v -> {
+            if (onlySelect || initialDialogsType != DIALOGS_TYPE_DEFAULT) {
+                return false;
+            }
+            if (parentLayout != null && parentLayout.isInPreviewMode()) {
+                return false;
+            }
+            if (MessagesController.getInstance(currentAccount).isFrozen()) {
+                AccountFrozenAlert.show(currentAccount);
+                return true;
+            }
+            return openGlassFabMenu();
+        });
 
         if (!isArchive() && initialDialogsType == DIALOGS_TYPE_DEFAULT) {
             if (MessagesController.getInstance(currentAccount).getMainSettings().getBoolean("storyhint", true)) {
@@ -7661,6 +7675,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         if (filterOptions != null) {
             filterOptions.dismiss();
         }
+        if (glassFabMenu != null) {
+            glassFabMenu.dismiss(false);
+            glassFabMenu = null;
+        }
         if (commentView != null) {
             commentView.onPause();
         }
@@ -7678,6 +7696,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     @Override
     public boolean onBackPressed(boolean invoked) {
+        if (glassFabMenu != null) {
+            if (invoked) {
+                glassFabMenu.dismiss(true);
+            }
+            return false;
+        }
         // Сначала закрывается шторка.
         if (drawerContainer() != null && drawerContainer().isDrawerOpen()) {
             if (invoked) {
@@ -14021,6 +14045,76 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         Bundle args = new Bundle();
         args.putBoolean("destroyAfterSelect", true);
         presentFragment(new ContactsActivity(args));
+    }
+
+    private boolean openGlassFabMenu() {
+        if (!(fragmentView instanceof ViewGroup) || floatingButton3 == null) {
+            return false;
+        }
+        if (glassFabMenu != null) {
+            glassFabMenu.dismiss(true);
+            glassFabMenu = null;
+            return true;
+        }
+        ArrayList<app.apsis.glass.GlassFabMenu.Item> items = new ArrayList<>();
+        items.add(new app.apsis.glass.GlassFabMenu.Item(
+                R.drawable.msg_edit,
+                getString(R.string.NewMessageTitle),
+                this::openWriteContacts,
+                false
+        ));
+        items.add(new app.apsis.glass.GlassFabMenu.Item(
+                R.drawable.outline_groups_24,
+                getString(R.string.NewGroup),
+                () -> presentFragment(new GroupCreateActivity(new Bundle())),
+                false
+        ));
+        items.add(new app.apsis.glass.GlassFabMenu.Item(
+                R.drawable.outline_channel_24,
+                getString(R.string.NewChannel),
+                () -> {
+                    SharedPreferences channelPrefs = MessagesController.getGlobalMainSettings();
+                    if (!BuildVars.DEBUG_VERSION && channelPrefs.getBoolean("channel_intro", false)) {
+                        Bundle args = new Bundle();
+                        args.putInt("step", 0);
+                        presentFragment(new ChannelCreateActivity(args));
+                    } else {
+                        presentFragment(new ActionIntroActivity(ActionIntroActivity.ACTION_TYPE_CHANNEL_CREATE));
+                        channelPrefs.edit().putBoolean("channel_intro", true).apply();
+                    }
+                },
+                false
+        ));
+        items.add(new app.apsis.glass.GlassFabMenu.Item(
+                R.drawable.msg_saved,
+                getString(R.string.SavedMessages),
+                () -> {
+                    Bundle args = new Bundle();
+                    args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
+                    presentFragment(new ChatActivity(args));
+                },
+                false
+        ));
+        items.add(new app.apsis.glass.GlassFabMenu.Item(
+                R.drawable.outline_fab_story_24,
+                getString(R.string.StoryPrivacyButtonPost),
+                this::openStoriesRecorder,
+                false
+        ));
+        items.add(new app.apsis.glass.GlassFabMenu.Item(
+                R.drawable.msg_settings,
+                getString(R.string.OpenExteraPreferences),
+                () -> presentFragment(new app.exteraless.settings.OpenExteraSettingsActivity()),
+                true
+        ));
+        glassFabMenu = app.apsis.glass.GlassFabMenu.show(
+                (ViewGroup) fragmentView,
+                floatingButton3,
+                items,
+                resourceProvider,
+                () -> glassFabMenu = null
+        );
+        return true;
     }
 
     private void openStoriesRecorder() {
