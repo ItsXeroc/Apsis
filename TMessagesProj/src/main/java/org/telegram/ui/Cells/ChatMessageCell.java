@@ -12418,15 +12418,43 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                             radii[a * 2] = radii[a * 2 + 1] = 0;
                         }
                         if (!oeRemoveMessageTail() && !out && !drawPinnedBottom && currentPosition == null && (currentPosition == null || poll != null && poll.instantViewTouchesBottom)) {
-                            path.moveTo(rect.left + dp(6), rect.top);
-                            path.lineTo(rect.left + dp(6), rect.bottom - dp(6) - dp(2 + 3));
-                            AndroidUtilities.rectTmp.set(
-                                    rect.left + dp(7 - 12 - 2),
-                                    rect.bottom - dp(12 + 2 + 9),
-                                    rect.left + dp(8 - 2),
-                                    rect.bottom
-                            );
-                            path.arcTo(AndroidUtilities.rectTmp, 0, 83, false);
+                            app.exteraless.chats.ChatsConfig.ensureLoaded();
+                            if (app.exteraless.chats.ChatsConfig.iosMessageTails.Bool()) {
+                                float edgeX = rect.left + dp(6);
+                                float r = Math.min(dp(SharedConfig.bubbleRadius), rect.height() / 2f);
+                                float notch = Math.min(AndroidUtilities.dpf2(7.3f), r);
+                                float thDeg = r > 0 ? (float) Math.toDegrees(Math.acos((r - notch) / r)) : 90f;
+                                double thRad = Math.toRadians(thDeg);
+                                float px = -r + r * (float) Math.cos(thRad);
+                                float ph = r - r * (float) Math.sin(thRad);
+                                float tipX = edgeX - AndroidUtilities.dpf2(5.3f);
+                                path.moveTo(edgeX, rect.top);
+                                path.lineTo(edgeX, rect.bottom - Math.min(AndroidUtilities.dpf2(8.7f), Math.max(0f, rect.height())));
+                                path.cubicTo(
+                                        edgeX, rect.bottom - AndroidUtilities.dpf2(4.6f),
+                                        edgeX - AndroidUtilities.dpf2(3.4f), rect.bottom - AndroidUtilities.dpf2(0.46f),
+                                        tipX, rect.bottom
+                                );
+                                path.cubicTo(
+                                        edgeX + AndroidUtilities.dpf2(4.4f), rect.bottom,
+                                        edgeX - (px + AndroidUtilities.dpf2(0.94f)), rect.bottom - ph + 0.05f * ph,
+                                        edgeX - px, rect.bottom - ph
+                                );
+                                if (thDeg < 90f && r > 0f) {
+                                    AndroidUtilities.rectTmp.set(edgeX, rect.bottom - r * 2f, edgeX + r * 2f, rect.bottom);
+                                    path.arcTo(AndroidUtilities.rectTmp, 180f - thDeg, thDeg - 90f, false);
+                                }
+                            } else {
+                                path.moveTo(rect.left + dp(6), rect.top);
+                                path.lineTo(rect.left + dp(6), rect.bottom - dp(6) - dp(2 + 3));
+                                AndroidUtilities.rectTmp.set(
+                                        rect.left + dp(7 - 12 - 2),
+                                        rect.bottom - dp(12 + 2 + 9),
+                                        rect.left + dp(8 - 2),
+                                        rect.bottom
+                                );
+                                path.arcTo(AndroidUtilities.rectTmp, 0, 83, false);
+                            }
                             AndroidUtilities.rectTmp.set(rect.right - radii[4] * 2, rect.bottom - radii[5] * 2, rect.right, rect.bottom);
                             path.arcTo(AndroidUtilities.rectTmp, 90, -90, false);
                             path.lineTo(rect.right, rect.top);

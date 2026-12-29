@@ -372,6 +372,8 @@ public final class EtgBackup {
         bool(list, "inlineDigitGrouping", ChatsConfig.inlineMathGrouping);
         bool(list, "hideSendAsPeer", NekoConfig.hideSendAsChannel);
         bool(list, "removeMessageTail", ChatsConfig.removeMessageTail);
+        bool(list, "iosMessageTails", ChatsConfig.iosMessageTails);
+        bool(list, "bubbleStroke", ChatsConfig.bubbleStroke);
         bool(list, "replaceEditedWithIcon", NaConfig.INSTANCE.getUseEditedIcon());
         bool(list, "showOnlineStatus", NaConfig.INSTANCE.getShowOnlineStatus());
         bool(list, "hideShareButton", NaConfig.INSTANCE.getHideShareButtonInChannel());
