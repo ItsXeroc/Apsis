@@ -682,6 +682,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         return dictHoldMode && !(hasRecordVideo && isInVideoMode());
     }
     private Drawable dictHoldIcon;
+    private int dictHoldIconColor;
     private final Runnable dictModelsChanged = () -> {
         final ChatActivityEnterView v = ChatActivityEnterView.this;
         if (v.parentFragment != null && !v.destroyed) v.updateRecordButton(v.parentFragment.getCurrentChat(), v.parentFragment.getCurrentUserInfo());
@@ -16589,7 +16590,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         boolean isMenuState = isAudioVideoSendButtonInMenuState();
         int color = audioVideoButtonContainerForbidden || isMenuState
                 ? getThemedColor(Theme.key_glass_defaultIcon)
-                : Color.WHITE;
+                : getThemedColor(Theme.key_chat_messagePanelVoicePressed);
         setIconColorFilter(audioVideoSendButton, new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN));
         audioVideoButtonContainer.setBackground(isMenuState
                 ? Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector))
@@ -19439,9 +19440,14 @@ public class ChatActivityEnterView extends FrameLayout implements
         if (!dictHold()) {
             return false;
         }
+        final int color = getThemedColor(Theme.key_chat_messagePanelVoicePressed);
+        final boolean needTint = dictHoldIcon == null || color != dictHoldIconColor;
         if (dictHoldIcon == null) {
             dictHoldIcon = view.getResources().getDrawable(R.drawable.input_dictation).mutate();
-            dictHoldIcon.setColorFilter(new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN));
+        }
+        if (needTint) {
+            dictHoldIconColor = color;
+            dictHoldIcon.setColorFilter(new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN));
         }
         final int cx = view.getMeasuredWidth() / 2, cy = view.getMeasuredHeight() / 2, h = dp(12);
         dictHoldIcon.setBounds(cx - h, cy - h, cx + h, cy + h);

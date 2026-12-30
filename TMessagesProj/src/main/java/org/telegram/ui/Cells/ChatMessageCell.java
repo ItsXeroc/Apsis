@@ -20682,6 +20682,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     canvas.drawRoundRect(AndroidUtilities.rectTmp, dp(8), dp(8), Theme.chat_adminPaint);
                     Theme.chat_adminPaint.setAlpha(wasAlpha);
                 }
+                if (adminLayout.getLineCount() > 0) {
+                    canvas.translate(-adminLayout.getLineLeft(0), 0);
+                }
                 adminLayout.draw(canvas);
                 canvas.restore();
             }

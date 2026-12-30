@@ -98,12 +98,12 @@ public class BlurredBackgroundColorProviderThemed implements BlurredBackgroundCo
         backgroundColor = Theme.multAlpha(color, alpha);
 
         if (isDark()) {
-            strokeColorTop = 0x28FFFFFF;
-            strokeColorBottom = 0x14FFFFFF;
+            strokeColorTop = 0x16FFFFFF;
+            strokeColorBottom = 0x0AFFFFFF;
             shadowColor = 0;
         } else {
-            strokeColorTop = 0xFFFFFFFF;
-            strokeColorBottom = 0xFFFFFFFF;
+            strokeColorTop = 0x99FFFFFF;
+            strokeColorBottom = 0x77FFFFFF;
             shadowColor = 0x20000000; //0x19000000;
         }
     }

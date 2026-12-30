@@ -86,8 +86,8 @@ public class BlurredBackgroundProviderImpl {
                     final int colorBg = Theme.getColor(Theme.key_windowBackgroundWhite, r);
                     return Theme.multAlpha(colorBg, alpha);
                 })
-                .setStrokeColorTop(0xFFFFFFFF, 0x28FFFFFF)
-                .setStrokeColorBottom(0xFFFFFFFF, 0x14FFFFFF)
+                .setStrokeColorTop(0x99FFFFFF, 0x16FFFFFF)
+                .setStrokeColorBottom(0x77FFFFFF, 0x0AFFFFFF)
                 .setShadowColor(0x40000000, 0)
                 .setShadowLayer(dpf2(11 / 3f), 0, dpf2(2 / 3f))
                 .setStrokeWidth(dpf2(0.5f), dpf2(0.5f))
@@ -177,8 +177,8 @@ public class BlurredBackgroundProviderImpl {
                     final int colorBg = Theme.getColor(Theme.key_chat_messagePanelBackground, r);
                     return Theme.multAlpha(colorBg, alpha);
                 })
-                .setStrokeColorTop(0xFFFFFFFF, 0x28FFFFFF)
-                .setStrokeColorBottom(0xFFFFFFFF, 0x14FFFFFF)
+                .setStrokeColorTop(0x99FFFFFF, 0x16FFFFFF)
+                .setStrokeColorBottom(0x77FFFFFF, 0x0AFFFFFF)
                 .setShadowColor(0x20000000, 0)
                 //.setShadowLayer(dpf2(10 / 3f), 0, dpf2(2 / 3f))
                 .setStrokeWidth(dpf2(0.5f), dpf2(0.5f))
@@ -238,8 +238,8 @@ public class BlurredBackgroundProviderImpl {
                     final int colorBg = Theme.getColor(Theme.key_chat_topPanelBackground, r);
                     return Theme.multAlpha(colorBg, alpha);
                 })
-                .setStrokeColorTop(0xFFFFFFFF, 0x20FFFFFF)
-                .setStrokeColorBottom(0xFFFFFFFF, 0x14FFFFFF)
+                .setStrokeColorTop(0x99FFFFFF, 0x14FFFFFF)
+                .setStrokeColorBottom(0x77FFFFFF, 0x0AFFFFFF)
                 .setStrokeColorFull((r, isDark) -> Theme.getDividerColor(r))
                 .setShadowColor(0x20000000, 0)
                 //.setShadowLayer(dpf2(10 / 3f), 0, dpf2(2 / 3f))
@@ -261,8 +261,8 @@ public class BlurredBackgroundProviderImpl {
                 final int colorTarget = Theme.getColor(Theme.key_windowBackgroundWhite, r);
                 return solveSrcColor(colorBg, colorTarget, alpha);
             })
-            .setStrokeColorTop(0xFFFFFFFF, 0x20FFFFFF)
-            .setStrokeColorBottom(0xFFFFFFFF, 0x14FFFFFF)
+            .setStrokeColorTop(0x99FFFFFF, 0x14FFFFFF)
+            .setStrokeColorBottom(0x77FFFFFF, 0x0AFFFFFF)
             .setShadowColor(0x16333333, 0)
             .setShadowLayer(dpf2(24 / 3f), 0, dpf2(7f / 3f))
             .setStrokeWidth(dpf2(0.55f), dpf2(0.55f))
